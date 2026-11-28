@@ -12,6 +12,9 @@ import {
   NotificationsUpdatedDocument,
 } from './documents';
 
+// Context
+import { useNotificationContext } from 'notification/notification/context';
+
 /**
  * The visitor's notifications. The list is read again whenever the page
  * regains focus or the visitor moves to another page, which is how work
@@ -21,10 +24,17 @@ import {
  */
 function useNotifications() {
   const { pathname } = useLocation();
-  const { data, refetch } = useQuery(NotificationsDocument, { fetchPolicy: 'cache-and-network' });
-  const [dismiss] = useMutation(NotificationsDismissDocument, { refetchQueries: [NotificationsDocument] });
+  const { resolve } = useNotificationContext();
+  const { data, refetch } = useQuery(NotificationsDocument, {
+    fetchPolicy: 'cache-and-network',
+  });
+  const [dismiss] = useMutation(NotificationsDismissDocument, {
+    refetchQueries: [NotificationsDocument],
+  });
 
-  const notifications = (data?.notifications ?? []).filter(({ dismissedAt }) => !dismissedAt);
+  const notifications = (data?.notifications ?? []).filter(
+    ({ dismissedAt }) => !dismissedAt
+  );
   const running = notifications.some((notification) => notification.running);
 
   useEffect(() => {
@@ -58,14 +68,14 @@ function useNotifications() {
       client.cache.updateQuery({ query: NotificationsDocument }, (cached) =>
         !cached || cached.notifications.some(({ id }) => id === updated.id)
           ? cached
-          : { notifications: [updated, ...cached.notifications] },
+          : { notifications: [updated, ...cached.notifications] }
       );
     },
     skip: !running,
   });
 
   const seen = notifications
-    .filter(({ path, running: busy }) => path === pathname && !busy)
+    .filter((notice) => resolve(notice) === pathname && !notice.running)
     .map(({ id }) => id)
     .join(',');
 
@@ -77,7 +87,7 @@ function useNotifications() {
     void dismiss({ variables: { ids: seen.split(',') } });
   }, [dismiss, seen]);
 
-  const shown = notifications.filter(({ path }) => path !== pathname);
+  const shown = notifications.filter((notice) => resolve(notice) !== pathname);
   const ended = shown.filter(({ running: busy }) => !busy);
 
   const clear = (ids: string[]) => {

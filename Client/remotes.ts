@@ -59,7 +59,6 @@ const getProxy = (env: Env): Record<string, ProxyOptions> => {
     '/design': route(design),
     '/i18n': route(i18n),
     '/assets/': route(DEV_URL),
-    '^/experiments/[^/]+/files/': route(DEV_URL),
   };
 };
 

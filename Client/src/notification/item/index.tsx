@@ -10,30 +10,44 @@ import { Notification as Card } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { AVATARS, RUNNING } from 'notification/notification/avatars';
-import { NotificationsDismissDocument, NotificationsDocument } from 'notification/notification/documents';
+import { useNotificationContext } from 'notification/notification/context';
+import {
+  NotificationsDismissDocument,
+  NotificationsDocument,
+} from 'notification/notification/documents';
 
 /** One notification, in the words of the service that sent it. */
 const Item: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const { data } = useQuery(NotificationsDocument);
-  const [dismiss] = useMutation(NotificationsDismissDocument, { refetchQueries: [NotificationsDocument] });
-  const notification = data?.notifications.find((candidate) => candidate.id === id);
+  const [dismiss] = useMutation(NotificationsDismissDocument, {
+    refetchQueries: [NotificationsDocument],
+  });
+  const notification = data?.notifications.find(
+    (candidate) => candidate.id === id
+  );
   const { t } = useTranslation(notification?.namespace as 'notification');
+  const { resolve } = useNotificationContext();
   // The keys are the sender's, from a namespace this remote doesn't know the types of.
-  const say = t as unknown as (key: string, values: Record<string, unknown>) => string;
+  const say = t as unknown as (
+    key: string,
+    values: Record<string, unknown>
+  ) => string;
 
   if (!notification) {
     return null;
   }
 
-  const { level, message, path, running, title } = notification;
+  const { level, message, running, title } = notification;
 
   return (
     <Card
       avatar={running ? RUNNING : AVATARS[level]}
       level={level.toLowerCase() as Lowercase<typeof level>}
-      onClear={running ? undefined : () => void dismiss({ variables: { ids: [id] } })}
+      onClear={
+        running ? undefined : () => void dismiss({ variables: { ids: [id] } })
+      }
       title={say(title.key, title.values)}
-      to={path}
+      to={resolve(notification)}
     >
       {say(message.key, message.values)}
     </Card>
