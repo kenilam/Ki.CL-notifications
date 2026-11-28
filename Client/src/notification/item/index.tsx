@@ -22,9 +22,9 @@ const Item: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const [dismiss] = useMutation(NotificationsDismissDocument, {
     refetchQueries: [NotificationsDocument],
   });
-  const notification = data?.notifications.find(
-    (candidate) => candidate.id === id
-  );
+  const notification = data?.notifications.find((candidate) => {
+    return candidate.id === id;
+  });
   const { t } = useTranslation(notification?.namespace as 'notification');
   const { resolve } = useNotificationContext();
   // The keys are the sender's, from a namespace this remote doesn't know the types of.
@@ -44,7 +44,11 @@ const Item: React.FunctionComponent<{ id: string }> = ({ id }) => {
       avatar={running ? RUNNING : AVATARS[level]}
       level={level.toLowerCase() as Lowercase<typeof level>}
       onClear={
-        running ? undefined : () => void dismiss({ variables: { ids: [id] } })
+        running
+          ? undefined
+          : () => {
+              return void dismiss({ variables: { ids: [id] } });
+            }
       }
       title={say(title.key, title.values)}
       to={resolve(notification)}

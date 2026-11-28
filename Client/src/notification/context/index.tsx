@@ -18,7 +18,9 @@ const Context = createContext<ContextValue | null>(null);
 const NotificationProvider: React.FunctionComponent<
   PropsWithChildren<ContextValue>
 > = ({ children, resolve }) => {
-  const value = useMemo(() => ({ resolve }), [resolve]);
+  const value = useMemo(() => {
+    return { resolve };
+  }, [resolve]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };

@@ -17,16 +17,24 @@ const Contents: React.FunctionComponent = () => {
     <NotificationGroup
       defaultOpen
       side='block-start'
-      onOpenChange={(open) =>
-        open ? undefined : clear(ended.map(({ id }) => id))
-      }
+      onOpenChange={(open) => {
+        return open
+          ? undefined
+          : clear(
+              ended.map(({ id }) => {
+                return id;
+              })
+            );
+      }}
     >
-      {shown.map(({ id }) => (
-        // Each sender's words load on their own, so one slow namespace holds up only its notification.
-        <Suspense fallback={null} key={id}>
-          <Item id={id} />
-        </Suspense>
-      ))}
+      {shown.map(({ id }) => {
+        return (
+          // Each sender's words load on their own, so one slow namespace holds up only its notification.
+          <Suspense fallback={null} key={id}>
+            <Item id={id} />
+          </Suspense>
+        );
+      })}
     </NotificationGroup>
   );
 };

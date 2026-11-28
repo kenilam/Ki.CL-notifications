@@ -14,11 +14,16 @@ export interface Context {
   owner: string | null;
 }
 
-export const typeDefs = readFileSync(new URL('./schema.graphql', import.meta.url), 'utf8');
+export const typeDefs = readFileSync(
+  new URL('./schema.graphql', import.meta.url),
+  'utf8'
+);
 
 function ownerOf(context: Context): string {
   if (!context.owner) {
-    throw new GraphQLError('Unauthenticated', { extensions: { code: 'UNAUTHENTICATED' } });
+    throw new GraphQLError('Unauthenticated', {
+      extensions: { code: 'UNAUTHENTICATED' },
+    });
   }
 
   return context.owner;
@@ -27,25 +32,50 @@ function ownerOf(context: Context): string {
 const resolvers = {
   DateTime: DateTimeResolver,
   JSONObject: JSONObjectResolver,
-  NotificationLevel: { NEUTRAL: 'neutral', CONFIRM: 'confirm', ERROR: 'error', INFO: 'info', WARNING: 'warning' },
+  NotificationLevel: {
+    NEUTRAL: 'neutral',
+    CONFIRM: 'confirm',
+    ERROR: 'error',
+    INFO: 'info',
+    WARNING: 'warning',
+  },
   Notification: {
-    id: (notification: Notification) => String(notification._id),
+    id: (notification: Notification) => {
+      return String(notification._id);
+    },
   },
   Query: {
-    notifications: async (_: unknown, __: unknown, context: Context) =>
-      Notifications.find({ ownerGUID: ownerOf(context), dismissedAt: null }).sort({ updatedAt: -1 }).lean(),
+    notifications: async (_: unknown, __: unknown, context: Context) => {
+      return Notifications.find({
+        ownerGUID: ownerOf(context),
+        dismissedAt: null,
+      })
+        .sort({ updatedAt: -1 })
+        .lean();
+    },
   },
   Mutation: {
-    notificationsDismiss: async (_: unknown, { ids }: { ids: string[] }, context: Context) => {
+    notificationsDismiss: async (
+      _: unknown,
+      { ids }: { ids: string[] },
+      context: Context
+    ) => {
       const owner = ownerOf(context);
-      const valid = ids.filter((id) => mongoose.isValidObjectId(id));
+      const valid = ids.filter((id) => {
+        return mongoose.isValidObjectId(id);
+      });
       const found = await Notifications.find(
         { _id: { $in: valid }, ownerGUID: owner, dismissedAt: null },
-        { _id: 1 },
+        { _id: 1 }
       ).lean();
-      const dismissed = found.map(({ _id }) => _id);
+      const dismissed = found.map(({ _id }) => {
+        return _id;
+      });
 
-      await Notifications.updateMany({ _id: { $in: dismissed } }, { $set: { dismissedAt: new Date() } });
+      await Notifications.updateMany(
+        { _id: { $in: dismissed } },
+        { $set: { dismissedAt: new Date() } }
+      );
 
       return dismissed.map(String);
     },
@@ -57,9 +87,15 @@ const resolvers = {
   Subscription: {
     notificationsUpdated: {
       subscribe: withFilter(
-        () => updates.asyncIterableIterator('UPDATED'),
-        (payload, _, context?: Context) =>
-          Boolean(context?.owner) && payload?.notificationsUpdated.ownerGUID === context?.owner,
+        () => {
+          return updates.asyncIterableIterator('UPDATED');
+        },
+        (payload, _, context?: Context) => {
+          return (
+            Boolean(context?.owner) &&
+            payload?.notificationsUpdated.ownerGUID === context?.owner
+          );
+        }
       ),
     },
   },

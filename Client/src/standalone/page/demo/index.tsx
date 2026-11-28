@@ -9,7 +9,10 @@ import { Button } from 'design/components';
 // Hooks
 import { useTranslation } from 'design/hooks';
 
-import { NotificationsDemoDocument, NotificationsDocument } from 'notification/notification/documents';
+import {
+  NotificationsDemoDocument,
+  NotificationsDocument,
+} from 'notification/notification/documents';
 
 /** A page that starts work reads the list again, so the bell sees it running and follows it. */
 const RUNNING_MS = 1000;
@@ -18,11 +21,17 @@ const RUNNING_MS = 1000;
 const Demo: React.FunctionComponent = () => {
   const { t } = useTranslation('notification');
   const client = useApolloClient();
-  const [start, { loading }] = useMutation(NotificationsDemoDocument, { refetchQueries: [NotificationsDocument] });
+  const [start, { loading }] = useMutation(NotificationsDemoDocument, {
+    refetchQueries: [NotificationsDocument],
+  });
 
   const onClick = () => {
-    void start().catch(() => undefined);
-    setTimeout(() => void client.refetchQueries({ include: [NotificationsDocument] }), RUNNING_MS);
+    void start().catch(() => {
+      return undefined;
+    });
+    setTimeout(() => {
+      return void client.refetchQueries({ include: [NotificationsDocument] });
+    }, RUNNING_MS);
   };
 
   return (

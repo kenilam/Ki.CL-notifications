@@ -15,7 +15,9 @@ import { Demo } from './demo';
 import { Previews } from './previews';
 
 // On its own the page has no site for a notice to link into, so notices show unlinked.
-const resolve = () => undefined;
+const resolve = () => {
+  return undefined;
+};
 
 const Page: React.FunctionComponent = () => {
   const { t } = useTranslation('notification');
