@@ -11,7 +11,9 @@ import { PREVIEWS } from 'notification/standalone/page/previews/constants';
 
 const Preview: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const { t } = useTranslation('notification');
-  const preview = PREVIEWS.find((candidate) => candidate.id === id);
+  const preview = PREVIEWS.find((candidate) => {
+    return candidate.id === id;
+  });
 
   if (!preview) {
     return null;

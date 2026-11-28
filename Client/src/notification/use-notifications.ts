@@ -12,6 +12,9 @@ import {
   NotificationsUpdatedDocument,
 } from './documents';
 
+// Context
+import { useNotificationContext } from 'notification/notification/context';
+
 /**
  * The visitor's notifications. The list is read again whenever the page
  * regains focus or the visitor moves to another page, which is how work
@@ -21,11 +24,22 @@ import {
  */
 function useNotifications() {
   const { pathname } = useLocation();
-  const { data, refetch } = useQuery(NotificationsDocument, { fetchPolicy: 'cache-and-network' });
-  const [dismiss] = useMutation(NotificationsDismissDocument, { refetchQueries: [NotificationsDocument] });
+  const { resolve } = useNotificationContext();
+  const { data, refetch } = useQuery(NotificationsDocument, {
+    fetchPolicy: 'cache-and-network',
+  });
+  const [dismiss] = useMutation(NotificationsDismissDocument, {
+    refetchQueries: [NotificationsDocument],
+  });
 
-  const notifications = (data?.notifications ?? []).filter(({ dismissedAt }) => !dismissedAt);
-  const running = notifications.some((notification) => notification.running);
+  const notifications = (data?.notifications ?? []).filter(
+    ({ dismissedAt }) => {
+      return !dismissedAt;
+    }
+  );
+  const running = notifications.some((notification) => {
+    return notification.running;
+  });
 
   useEffect(() => {
     void refetch();
@@ -55,18 +69,25 @@ function useNotifications() {
         return;
       }
 
-      client.cache.updateQuery({ query: NotificationsDocument }, (cached) =>
-        !cached || cached.notifications.some(({ id }) => id === updated.id)
+      client.cache.updateQuery({ query: NotificationsDocument }, (cached) => {
+        return !cached ||
+          cached.notifications.some(({ id }) => {
+            return id === updated.id;
+          })
           ? cached
-          : { notifications: [updated, ...cached.notifications] },
-      );
+          : { notifications: [updated, ...cached.notifications] };
+      });
     },
     skip: !running,
   });
 
   const seen = notifications
-    .filter(({ path, running: busy }) => path === pathname && !busy)
-    .map(({ id }) => id)
+    .filter((notice) => {
+      return resolve(notice) === pathname && !notice.running;
+    })
+    .map(({ id }) => {
+      return id;
+    })
     .join(',');
 
   useEffect(() => {
@@ -77,8 +98,12 @@ function useNotifications() {
     void dismiss({ variables: { ids: seen.split(',') } });
   }, [dismiss, seen]);
 
-  const shown = notifications.filter(({ path }) => path !== pathname);
-  const ended = shown.filter(({ running: busy }) => !busy);
+  const shown = notifications.filter((notice) => {
+    return resolve(notice) !== pathname;
+  });
+  const ended = shown.filter(({ running: busy }) => {
+    return !busy;
+  });
 
   const clear = (ids: string[]) => {
     void dismiss({ variables: { ids } });

@@ -3,7 +3,15 @@ import * as util from 'node:util';
 import { PubSub } from 'graphql-subscriptions';
 import { mongo } from 'mongoose';
 
-import { KEEP_MS, LEVELS, Notifications, ROW, type Level, type Notification, type Text } from './model.js';
+import {
+  KEEP_MS,
+  LEVELS,
+  Notifications,
+  ROW,
+  type Level,
+  type Notification,
+  type Text,
+} from './model.js';
 
 /**
  * A step of some work, sent by the service doing it. With an `owner` it is
@@ -29,23 +37,31 @@ export interface Forget {
   forget: true;
 }
 
-export const isForget = (value: unknown): value is Forget =>
-  typeof value === 'object' &&
-  value !== null &&
-  (value as Forget).forget === true &&
-  typeof (value as Forget).owner === 'string';
+export const isForget = (value: unknown): value is Forget => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as Forget).forget === true &&
+    typeof (value as Forget).owner === 'string'
+  );
+};
 
 export async function forget({ owner }: Forget): Promise<void> {
   await Notifications.deleteMany({ ownerGUID: owner });
 }
 
-export const updates = new PubSub<{ UPDATED: { notificationsUpdated: Notification } }>();
+export const updates = new PubSub<{
+  UPDATED: { notificationsUpdated: Notification };
+}>();
 
-const isText = (value: unknown): value is Text =>
-  typeof value === 'object' &&
-  value !== null &&
-  typeof (value as Text).key === 'string' &&
-  typeof ((value as Text).values ?? {}) === 'object';
+const isText = (value: unknown): value is Text => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Text).key === 'string' &&
+    typeof ((value as Text).values ?? {}) === 'object'
+  );
+};
 
 export function isNotice(value: unknown): value is Notice {
   const notice = value as Notice;
@@ -65,8 +81,11 @@ export function isNotice(value: unknown): value is Notice {
   );
 }
 
-const refusedBy = (error: unknown) =>
-  error instanceof mongo.MongoServerError && error.code === 11000 ? error.keyPattern : undefined;
+const refusedBy = (error: unknown) => {
+  return error instanceof mongo.MongoServerError && error.code === 11000
+    ? error.keyPattern
+    : undefined;
+};
 
 export async function apply(notice: Notice): Promise<void> {
   const at = new Date(notice.at);
@@ -88,7 +107,7 @@ export async function apply(notice: Notice): Promise<void> {
       const written = await Notifications.findOneAndUpdate(
         { ownerGUID: notice.owner, source: notice.source, ...older },
         { $set: fields },
-        { returnDocument: 'after', upsert: true },
+        { returnDocument: 'after', upsert: true }
       ).lean<Notification>();
 
       if (written) {
@@ -107,22 +126,35 @@ export async function apply(notice: Notice): Promise<void> {
       }
 
       // Any other unique index refuses this notice on every retry, so it's logged and acknowledged.
-      console.error('[Notices] a unique index refused a notice', { source: notice.source, index });
+      console.error('[Notices] a unique index refused a notice', {
+        source: notice.source,
+        index,
+      });
     }
 
     return;
   }
 
-  const watching = await Notifications.find({ source: notice.source, ...older }, { _id: 1 }).lean();
-  const ids = watching.map(({ _id }) => _id);
+  const watching = await Notifications.find(
+    { source: notice.source, ...older },
+    { _id: 1 }
+  ).lean();
+  const ids = watching.map(({ _id }) => {
+    return _id;
+  });
 
   if (!ids.length) {
     return;
   }
 
-  await Notifications.updateMany({ _id: { $in: ids }, ...older }, { $set: fields });
+  await Notifications.updateMany(
+    { _id: { $in: ids }, ...older },
+    { $set: fields }
+  );
 
-  for (const written of await Notifications.find({ _id: { $in: ids } }).lean<Notification[]>()) {
+  for (const written of await Notifications.find({ _id: { $in: ids } }).lean<
+    Notification[]
+  >()) {
     void updates.publish('UPDATED', { notificationsUpdated: written });
   }
 }

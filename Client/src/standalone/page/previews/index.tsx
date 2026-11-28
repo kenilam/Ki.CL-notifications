@@ -18,9 +18,9 @@ const Previews: React.FunctionComponent = () => {
         <Heading is='h2' lookLike='h4'>
           {t('preview')}
         </Heading>
-        {PREVIEWS.map(({ id }) => (
-          <Preview id={id} key={id} />
-        ))}
+        {PREVIEWS.map(({ id }) => {
+          return <Preview id={id} key={id} />;
+        })}
       </section>
     </Layout>
   );

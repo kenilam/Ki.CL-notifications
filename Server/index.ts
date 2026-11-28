@@ -23,7 +23,8 @@ try {
   // Cloud Run sets the environment itself.
 }
 
-const PORT = Number(process.env.NOTIFICATIONS_SERVER_PORT || process.env.PORT) || 3401;
+const PORT =
+  Number(process.env.NOTIFICATIONS_SERVER_PORT || process.env.PORT) || 3401;
 const DIST = path.join(root, 'Client/dist');
 
 const app = express();
@@ -32,14 +33,18 @@ const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
 const cleanup = useServer<Record<string, unknown>>(
   {
     schema,
-    context: (context): Context => ({
-      owner: ownerOf(
-        context.extra.request.headers.cookie ??
-          (typeof context.connectionParams?.cookie === 'string' ? context.connectionParams.cookie : undefined),
-      ),
-    }),
+    context: (context): Context => {
+      return {
+        owner: ownerOf(
+          context.extra.request.headers.cookie ??
+            (typeof context.connectionParams?.cookie === 'string'
+              ? context.connectionParams.cookie
+              : undefined)
+        ),
+      };
+    },
   },
-  sockets,
+  sockets
 );
 
 const server = new ApolloServer<Context>({
@@ -47,7 +52,15 @@ const server = new ApolloServer<Context>({
   introspection: process.env.GRAPHQL_INTROSPECTION === 'true',
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
-    { serverWillStart: async () => ({ drainServer: async () => { await cleanup.dispose(); } }) },
+    {
+      serverWillStart: async () => {
+        return {
+          drainServer: async () => {
+            await cleanup.dispose();
+          },
+        };
+      },
+    },
   ],
 });
 
@@ -60,7 +73,9 @@ async function start() {
   await server.start();
 
   app.get('/health', (_request, response) => {
-    response.json({ status: mongoose.connection.readyState === 1 ? 'ok' : 'unavailable' });
+    response.json({
+      status: mongoose.connection.readyState === 1 ? 'ok' : 'unavailable',
+    });
   });
 
   // Pub/Sub pushes each notice here. Any answer but 2xx makes it retry, so a notice that can never apply is acknowledged and logged.
@@ -94,22 +109,29 @@ async function start() {
     '/api',
     express.json({ limit: '1mb' }),
     expressMiddleware(server, {
-      context: async ({ req }): Promise<Context> => ({ owner: ownerOf(req.headers.cookie) }),
-    }),
+      context: async ({ req }): Promise<Context> => {
+        return { owner: ownerOf(req.headers.cookie) };
+      },
+    })
   );
 
-  app.get('/notification/@mf-types.zip', (_request, response) => {
+  app.get('/client/@mf-types.zip', (_request, response) => {
     response.sendFile(path.join(DIST, '@mf-types.zip'));
   });
 
   app.use(
-    '/notification',
+    '/client',
     precompressed(DIST),
     express.static(DIST, {
       setHeaders(response, file) {
-        response.setHeader('Cache-Control', file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+        response.setHeader(
+          'Cache-Control',
+          file.includes('/assets/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache'
+        );
       },
-    }),
+    })
   );
 
   httpServer.listen(PORT, () => {
