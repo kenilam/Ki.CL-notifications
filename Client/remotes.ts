@@ -1,9 +1,8 @@
 import type { ProxyOptions } from 'vite';
 
 /**
- * Where the design system, the languages and the API come from, for the dev proxy and for
- * the type download. Both go through a Ki.CL deployment by default, the same
- * paths Ki.CL serves them on, so the browser only ever talks to localhost.
+ * Where the API, the design system and the languages come from, for the dev proxy and the type download. The API is a
+ * Ki.CL deployment by default; the others are the roots `.env` gives, so the browser only ever talks to localhost.
  */
 
 type Env = Record<string, string | undefined>;
@@ -19,8 +18,8 @@ const getTargets = (env: Env) => {
 
   return {
     api: env.KICL_BACKEND_URL || host,
-    design: env.KICL_DESIGN_URL || host,
-    i18n: env.KICL_I18N_URL || host,
+    design: env.KICL_DESIGN_URL,
+    i18n: env.KICL_I18N_URL,
     host,
   };
 };
@@ -33,7 +32,7 @@ const getTargets = (env: Env) => {
 const getTokenWarning = (env: Env) => {
   const { api, design, host } = getTargets(env);
 
-  return (api === host || design === host) && !env.KICL_CLIENT_TOKEN
+  return (api === host || design?.startsWith(host)) && !env.KICL_CLIENT_TOKEN
     ? `No KICL_CLIENT_TOKEN in .env, so ${host} will refuse the requests sent there. Add the token you were sent, or set KICL_BACKEND_URL and KICL_DESIGN_URL to services on this machine.`
     : null;
 };
@@ -59,8 +58,24 @@ const getProxy = (env: Env): Record<string, ProxyOptions> => {
   return {
     // The gateway: the session, and the graph over HTTP and WebSocket.
     '/api': route(api, { ws: true }),
-    '/design': route(design),
-    '/i18n': route(i18n),
+    ...(design
+      ? {
+          '/design': route(design, {
+            rewrite: (requested) => {
+              return requested.replace(/^\/design/, '/client');
+            },
+          }),
+        }
+      : {}),
+    ...(i18n
+      ? {
+          '/i18n': route(i18n, {
+            rewrite: (requested) => {
+              return requested.replace(/^\/i18n/, '/client');
+            },
+          }),
+        }
+      : {}),
     '/assets/': route(DEV_URL),
   };
 };
@@ -70,12 +85,12 @@ const getTypeUrls = (env: Env) => {
 
   return {
     design: {
-      api: `${design}/design/types.d.ts`,
-      zip: `${design}/design/types.zip`,
+      api: `${design}/client/types.d.ts`,
+      zip: `${design}/client/types.zip`,
     },
     i18n: {
-      api: `${i18n}/i18n/@mf-types.d.ts`,
-      zip: `${i18n}/i18n/@mf-types.zip`,
+      api: `${i18n}/client/@mf-types.d.ts`,
+      zip: `${i18n}/client/@mf-types.zip`,
     },
   };
 };

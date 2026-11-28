@@ -115,12 +115,12 @@ async function start() {
     })
   );
 
-  app.get('/notification/@mf-types.zip', (_request, response) => {
+  app.get('/client/@mf-types.zip', (_request, response) => {
     response.sendFile(path.join(DIST, '@mf-types.zip'));
   });
 
   app.use(
-    '/notification',
+    '/client',
     precompressed(DIST),
     express.static(DIST, {
       setHeaders(response, file) {

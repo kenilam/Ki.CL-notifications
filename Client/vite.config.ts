@@ -21,8 +21,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    // Ki.CL proxies `/notification` to this remote, built or dev, so every module sits under it.
-    base: '/notification/',
+    base: './',
     envDir,
     // Only the Turnstile site key reaches the browser; the rest stays server-side.
     envPrefix: ['TURNSTILE_SITE_KEY'],
@@ -40,7 +39,7 @@ export default defineConfig(({ command, mode }) => {
         exposes: {
           '.': './src/index.ts',
         },
-        // The same paths Ki.CL loads them from, so one build works in both.
+        // Where the standalone page mounts them; inside Ki.CL, Ki.CL points them at its own addresses.
         remotes: {
           design: {
             type: 'module',
@@ -77,7 +76,12 @@ export default defineConfig(({ command, mode }) => {
     ],
     resolve: {
       // The remote's own name, so the types Ki.CL downloads keep paths it can resolve.
-      alias: [{ find: /^notification\//, replacement: `${path.resolve(root, 'src')}/` }],
+      alias: [
+        {
+          find: /^notification\//,
+          replacement: `${path.resolve(root, 'src')}/`,
+        },
+      ],
     },
     server: {
       port: Number(env.PORT) || 3400,
