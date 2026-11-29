@@ -9,6 +9,7 @@ make start            # first run: copies .env.template, installs, runs the stan
 make run              # the standalone page on PORT (3400), the bell with previews and a live demo
 make run.server       # the service on NOTIFICATIONS_SERVER_PORT (3401)
 make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
+make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
 ```
@@ -25,4 +26,4 @@ make lint
 
 - `Client/src/notification`: the bell. It runs its documents through the consumer's Apollo client (Apollo finds the host's provider through the shared React), reads the list again on navigation and on focus, subscribes only while something is running, and translates each notification with `useTranslation(namespace)` in its own `Suspense`. Each level maps to one icon; a running one shows a spinner.
 - `Client/src/standalone`: the page this repo serves on its own, at `/client/`, with its own session gate and Apollo client, the bell, a preview of each level, and a button that starts the demo job. It sets up i18next itself with [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n)'s `backend`, keeping the bundled English as the fallback, and places that remote's `LanguageSelect` in its header. Inside Ki.CL the host does both. The service answers at its own root (`/api`, `/client`, `/internal/notices`), and Ki.CL strips its own prefix before forwarding.
-- Words: `Client/src/locales/en-US/notification.json` holds this repo's own, the standalone page's and the demo's. The words of a notification belong to its sender. The build sends this file to Ki.CL-i18n before deploying (the `Words` step in `cloudbuild.yaml`).
+- Words: `Client/src/locales/en-US/notification.json` holds this repo's own, the standalone page's and the demo's. The words of a notification belong to its sender. The build sends this file to Ki.CL-i18n before deploying (the `Words` step in `cloudbuild.yaml`), and `make words` sends it to the local service.
