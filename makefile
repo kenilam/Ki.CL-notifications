@@ -46,11 +46,13 @@ types:
 	yarn run types
 	@echo done
 
-# A record for a local gateway's registry: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
+REGISTRY ?= $(HOME)/.kicl/registry
+
 registry.local:
-	@mkdir -p $(DIR)/services
-	@yarn run registry record http://localhost:3401/api > $(DIR)/services/notifications.json
-	@echo "wrote $(DIR)/services/notifications.json"
+	@mkdir -p $(REGISTRY)/services
+	@yarn run registry record http://localhost:3401/api > $(REGISTRY)/services/notifications.json
+	@echo "wrote $(REGISTRY)/services/notifications.json"
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
