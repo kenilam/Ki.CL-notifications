@@ -6,8 +6,8 @@ import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { gateway } from './src/standalone/gateway';
-import { UNITS } from './src/standalone/units';
+import { api } from './src/standalone/api';
+import { DEV, UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
@@ -31,17 +31,23 @@ const route = (
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
+  const apiUrl = env.KICL_API_URL ?? DEV.api;
   const service =
     env[UNITS.notification.env] ||
     `http://localhost:${env.NOTIFICATIONS_SERVER_PORT || 3401}`;
 
   return {
     base: './',
+    define: {
+      'import.meta.env.TURNSTILE_SITE_KEY': JSON.stringify(
+        apiUrl ? env.TURNSTILE_SITE_KEY || DEV.siteKey : ''
+      ),
+    },
     envDir,
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      gateway(),
+      apiUrl ? null : api(),
       react(),
       federation({
         name: 'notification',
@@ -109,22 +115,15 @@ export default defineConfig(({ command, mode }) => {
       port: Number(env.PORT) || 3400,
       strictPort: true,
       proxy: {
-        ...route(
-          '/api/client',
-          env[UNITS.api.env] || UNITS.api.local,
-          '/client'
-        ),
+        ...route('/api/client', env[UNITS.api.env] || UNITS.api.url, '/client'),
+        ...(apiUrl ? route('/api', apiUrl) : {}),
         ...route(UNITS.notification.address, service),
         ...route(
           UNITS.design.address,
-          env[UNITS.design.env] || UNITS.design.local
+          env[UNITS.design.env] || UNITS.design.url
         ),
-        ...route(UNITS.i18n.address, env[UNITS.i18n.env] || UNITS.i18n.local),
-        ...route(
-          '/assets',
-          env.KICL_CORE_URL || 'http://localhost:3110',
-          '/assets'
-        ),
+        ...route(UNITS.i18n.address, env[UNITS.i18n.env] || UNITS.i18n.url),
+        ...route('/assets', env.KICL_CORE_URL || DEV.assets, '/assets'),
       },
     },
     build: {

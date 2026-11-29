@@ -14,7 +14,7 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   children,
 }) => {
   const { t } = useTranslation('notification');
-  const stage = useSession();
+  const { container, interactive, stage } = useSession();
 
   if (stage === 'failed') {
     return (
@@ -37,7 +37,8 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
       fullScreen
     >
       <main>
-        <Spinner in />
+        {!interactive ? <Spinner in /> : null}
+        <div ref={container} />
       </main>
     </Layout>
   );
