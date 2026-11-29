@@ -10,7 +10,8 @@ import { useServer } from 'graphql-ws/use/ws';
 import mongoose from 'mongoose';
 import { WebSocketServer } from 'ws';
 
-import { apply, forget, isForget, isNotice } from './notices.js';
+import * as accounts from './accounts.js';
+import * as notices from './notices.js';
 import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
 import { ownerOf } from './visitor.js';
@@ -89,21 +90,17 @@ async function start() {
       notice = undefined;
     }
 
-    if (isForget(notice)) {
-      await forget(notice);
-      response.status(204).end();
-      return;
-    }
-
-    if (!isNotice(notice)) {
+    if (!notices.isNotice(notice)) {
       console.warn('[Notices] dropped a notice it could not read');
       response.status(204).end();
       return;
     }
 
-    await apply(notice);
+    await notices.apply(notice);
     response.status(204).end();
   });
+
+  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.use(
     '/api',

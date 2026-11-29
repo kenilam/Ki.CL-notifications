@@ -1,5 +1,6 @@
 # Notifications image for Cloud Run: the subgraph at /api, the Pub/Sub push
-# route at /internal/notices, and the built remote at /notification.
+# routes at /internal/notices and /internal/accounts/deleted, and the built
+# remote at /notification.
 # The gateway, Pub/Sub and Ki.CL's server are the only callers.
 
 FROM node:24-slim
