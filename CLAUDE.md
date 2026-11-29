@@ -8,7 +8,7 @@ Ki.CL-notifications owns the site's notifications: a GraphQL subgraph behind [Ki
 make start            # first run: copies .env.template, installs, runs the standalone page
 make run              # the standalone page on PORT (3400), the bell with previews and a live demo
 make run.server       # the service on NOTIFICATIONS_SERVER_PORT (3401)
-make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
+make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
