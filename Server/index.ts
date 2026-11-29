@@ -1,3 +1,5 @@
+import * as environment from './environment.js';
+
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,14 +20,6 @@ import { ownerOf } from './visitor.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-try {
-  process.loadEnvFile(path.join(root, '.env'));
-} catch {
-  // Cloud Run sets the environment itself.
-}
-
-const PORT =
-  Number(process.env.NOTIFICATIONS_SERVER_PORT || process.env.PORT) || 3401;
 const DIST = path.join(root, 'Client/dist');
 
 const app = express();
@@ -66,8 +60,8 @@ const server = new ApolloServer<Context>({
 });
 
 async function start() {
-  await mongoose.connect(process.env.MONGODB_ATLAS_URI ?? '', {
-    dbName: process.env.MONGODB_DATABASE || 'test',
+  await mongoose.connect(environment.MONGODB_ATLAS_URI, {
+    dbName: environment.MONGODB_DATABASE,
     retryWrites: true,
     w: 'majority',
   });
@@ -131,8 +125,8 @@ async function start() {
     })
   );
 
-  httpServer.listen(PORT, () => {
-    console.log(`Notifications on ${PORT}`);
+  httpServer.listen(environment.PORT, () => {
+    console.log(`Notifications on ${environment.PORT}`);
   });
 }
 

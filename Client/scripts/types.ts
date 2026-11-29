@@ -11,20 +11,21 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
+const read = (name: string) => {
+  const value = process.env[name];
+
+  if (!value) {
+    throw new Error(`${name} is not set in .env`);
+  }
+
+  return value;
+};
+
 const folder = path.resolve(root, '@mf-types');
 const UNITS = {
-  api: {
-    root: process.env.KICL_API_URL || 'http://localhost:3100',
-    file: 'types',
-  },
-  design: {
-    root: process.env.KICL_DESIGN_URL || 'http://localhost:3200',
-    file: 'types',
-  },
-  i18n: {
-    root: process.env.KICL_I18N_URL || 'http://localhost:3501',
-    file: '@mf-types',
-  },
+  api: { root: read('KICL_API_CLIENT_URL'), file: 'types' },
+  design: { root: read('KICL_DESIGN_URL'), file: 'types' },
+  i18n: { root: read('KICL_I18N_URL'), file: '@mf-types' },
 };
 
 for (const [alias, unit] of Object.entries(UNITS)) {
