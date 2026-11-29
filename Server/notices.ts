@@ -31,25 +31,6 @@ export interface Notice {
   message: Text;
 }
 
-/** Sent when an account is deleted: every notification it owns goes. */
-export interface Forget {
-  owner: string;
-  forget: true;
-}
-
-export const isForget = (value: unknown): value is Forget => {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    (value as Forget).forget === true &&
-    typeof (value as Forget).owner === 'string'
-  );
-};
-
-export async function forget({ owner }: Forget): Promise<void> {
-  await Notifications.deleteMany({ ownerGUID: owner });
-}
-
 export const updates = new PubSub<{
   UPDATED: { notificationsUpdated: Notification };
 }>();
