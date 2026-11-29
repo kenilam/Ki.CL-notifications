@@ -22,7 +22,12 @@ const LanguageSelect = React.lazy(async () => {
  */
 const Header: React.FunctionComponent = () => {
   return (
-    <Layout alignItems='center' autoFlow='column' gap='narrow' justifyContent='end'>
+    <Layout
+      alignItems='center'
+      autoFlow='column'
+      gap='narrow'
+      justifyContent='end'
+    >
       <header
         className={classNames('kicl-padding-block', 'kicl-padding-inline-wide')}
       >
