@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-Ki.CL-notifications owns the site's notifications: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api)'s gateway, and the `notification` remote, the bell any page places with `import { Notification } from 'notification'`. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Notifications" in `federation-plan.md` at the root of the workspace.
+Ki.CL-notifications owns the site's notifications: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api)'s gateway, and the `notification` remote, the bell any page places with `import { Notification } from 'notification'`. The service answers at its own root (`/api`, `/client`, `/internal/notices`, `/internal/accounts/deleted`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Notifications" in `federation-plan.md` at the root of the workspace.
 
 ## Commands
 
 ```bash
 make start            # first run: copies .env.template, installs, runs the standalone page
-make run              # the standalone page on PORT (3400), the bell with previews and a live demo
+make run              # the standalone page on PORT (3400), with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on NOTIFICATIONS_SERVER_PORT (3401)
 make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
@@ -26,5 +26,10 @@ make lint
 ## Client
 
 - `Client/src/notification`: the bell. It runs its documents through the consumer's Apollo client (Apollo finds the host's provider through the shared React), reads the list again on navigation and on focus, subscribes only while something is running, and translates each notification with `useTranslation(namespace)` in its own `Suspense`. Each level maps to one icon; a running one shows a spinner.
-- `Client/src/standalone`: the page this repo serves on its own, at `/client/`, with its own session gate and Apollo client, the bell, a preview of each level, and a button that starts the demo job. It sets up i18next itself with [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n)'s `backend`, keeping the bundled English as the fallback, and places that remote's `LanguageSelect` in its header. Inside Ki.CL the host does both. The service answers at its own root (`/api`, `/client`, `/internal/notices`, `/internal/accounts/deleted`), and Ki.CL strips its own prefix before forwarding.
 - Words: `Client/src/locales/en-US/notification.json` holds this repo's own, the standalone page's and the demo's. The words of a notification belong to its sender. The build sends this file to Ki.CL-i18n before deploying (the `Words` step in `cloudbuild.yaml`), and `make words` sends it to the local service.
+
+## Standalone
+
+`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it: the bell, a preview of each level, and a button that starts the demo job. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client`, `/design` and `/i18n` go to the units at `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL`, and `/notification` goes to this repo's own service, so the remote loads from `/notification/client` and its graph answers at `/notification/api`. The page itself is at `/`, since `/notification` belongs to the service. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
+
+The page imports the remote's own source, so it updates as it's edited. `/api` is a slim gateway inside the dev server (`Client/src/standalone/gateway.ts`). It composes this service, identity and i18n from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site gateway's checks, since nothing outside this machine reaches it. The page uses the API's client (`api/client`) for its queries, as Ki.CL does. It sets up i18next itself with [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n)'s `backend` and places that remote's `LanguageSelect` in its header; inside Ki.CL the host does both.

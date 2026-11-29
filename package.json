@@ -13,15 +13,14 @@
     "Server"
   ],
   "scripts": {
-    "build": "yarn workspace @ki-cl/notification run build",
-    "development": "yarn workspace @ki-cl/notification run types; yarn workspace @ki-cl/notification run dev",
+    "build": "yarn workspace client run build",
+    "build:watch": "yarn workspace client run build --watch",
+    "development": "yarn workspace client run dev",
     "lint": "oxlint",
-    "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "registry": "tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts",
-    "server": "yarn workspace @ki-cl/notification-server run dev",
-    "start": "yarn run development",
-    "typecheck": "yarn workspace @ki-cl/notification run typecheck && yarn workspace @ki-cl/notification-server run typecheck",
-    "types": "yarn workspace @ki-cl/notification run types"
+    "serve": "yarn workspace server run serve",
+    "registry": "yarn workspace server run registry",
+    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck",
+    "types": "yarn workspace client run types"
   },
   "author": "Keni Lam",
   "license": "MIT",
