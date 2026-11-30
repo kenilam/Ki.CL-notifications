@@ -9,7 +9,7 @@ make start            # first run: copies .env.template to .env and stops for yo
 make run              # the standalone page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on NOTIFICATIONS_SERVER_PORT
 make registry.local   # this service's record, at KICL_NOTIFICATION_URL, in the local registry folder at REGISTRY, for a local api
-make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
+make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
 ```
@@ -22,9 +22,8 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `REGISTRY` is the folder of service records the page's own api composes (a leading `~` is your home folder).
 - `PUSH_SERVICE_ACCOUNT`, optional, is the account Pub/Sub signs its pushes as. Empty, as locally, a push needs the client key like any other request.
 - `KICL_CLIENT_KEY` is the key every service checks first, this one included. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution. The page's proxy and its own api send it as `x-client-key` on everything they forward or call, and `make types` sends it with each download, so a browser never sees it. It is the key of the environment the URLs point at.
-- `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL` are the roots of the units the page places at `/api/client`, `/design` and `/i18n`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_NOTIFICATION_URL` is this repo's own service, for `/notification`, and the address `make registry.local` records.
+- `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL` are the roots of the units the page places at `/api/client`, `/design` and `/i18n`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_NOTIFICATION_URL` is this repo's own service, for `/notification`, and the address `make registry.local` records. `make words` sends this repo's English to `KICL_I18N_URL` too.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `notifications` collection; locally it's the same database as core.
-- `I18N_URL` is the local Ki.CL-i18n service that `make words` sends this repo's English to.
 - Optional: `NOTIFICATIONS_TOPIC` is the Pub/Sub topic this service publishes its demo steps to; left empty, a notice is applied directly. `GRAPHQL_INTROSPECTION=true` opens the schema.
 
 ## Server
