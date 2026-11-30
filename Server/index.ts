@@ -10,11 +10,13 @@ import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
 import { useServer } from 'graphql-ws/use/ws';
 import mongoose from 'mongoose';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, type VerifyClientCallbackSync } from 'ws';
 
 import * as accounts from './accounts.js';
+import * as clientKey from './client-key.js';
 import * as notices from './notices.js';
 import { precompressed } from './precompressed.js';
+import * as push from './push.js';
 import { schema, type Context } from './schema.js';
 import { ownerOf } from './visitor.js';
 
@@ -24,7 +26,13 @@ const DIST = path.join(root, 'Client/dist');
 
 const app = express();
 const httpServer = createServer(app);
-const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
+const sockets = new WebSocketServer({
+  server: httpServer,
+  path: '/api',
+  verifyClient: ({ req }: Parameters<VerifyClientCallbackSync>[0]) => {
+    return clientKey.matches(req);
+  },
+});
 const cleanup = useServer<Record<string, unknown>>(
   {
     schema,
@@ -67,34 +75,48 @@ async function start() {
   });
   await server.start();
 
+  // Pub/Sub pushes each notice here. Any answer but 2xx makes it retry, so a notice that can never apply is acknowledged and logged.
+  app.post(
+    '/internal/notices',
+    push.check,
+    express.json(),
+    async (request, response) => {
+      const data = request.body?.message?.data;
+      let notice: unknown;
+
+      try {
+        notice = JSON.parse(
+          Buffer.from(String(data), 'base64').toString('utf8')
+        );
+      } catch {
+        notice = undefined;
+      }
+
+      if (!notices.isNotice(notice)) {
+        console.warn('[Notices] dropped a notice it could not read');
+        response.status(204).end();
+        return;
+      }
+
+      await notices.apply(notice);
+      response.status(204).end();
+    }
+  );
+
+  app.post(
+    '/internal/accounts/deleted',
+    push.check,
+    express.json(),
+    accounts.deleted
+  );
+
+  app.use(clientKey.check);
+
   app.get('/health', (_request, response) => {
     response.json({
       status: mongoose.connection.readyState === 1 ? 'ok' : 'unavailable',
     });
   });
-
-  // Pub/Sub pushes each notice here. Any answer but 2xx makes it retry, so a notice that can never apply is acknowledged and logged.
-  app.post('/internal/notices', express.json(), async (request, response) => {
-    const data = request.body?.message?.data;
-    let notice: unknown;
-
-    try {
-      notice = JSON.parse(Buffer.from(String(data), 'base64').toString('utf8'));
-    } catch {
-      notice = undefined;
-    }
-
-    if (!notices.isNotice(notice)) {
-      console.warn('[Notices] dropped a notice it could not read');
-      response.status(204).end();
-      return;
-    }
-
-    await notices.apply(notice);
-    response.status(204).end();
-  });
-
-  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.use(
     '/api',
