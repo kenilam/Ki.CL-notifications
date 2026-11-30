@@ -18,7 +18,6 @@
     "development": "yarn workspace client run dev",
     "lint": "oxlint",
     "serve": "yarn workspace server run serve",
-    "registry": "yarn workspace server run registry",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },
   "author": "Keni Lam",
