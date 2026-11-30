@@ -9,6 +9,7 @@ import mongoose from 'mongoose';
 import { demo } from './demo.js';
 import { Notifications, type Notification } from './model.js';
 import { updates } from './notices.js';
+import * as federation from './federation.js';
 
 export interface Context {
   owner: string | null;
@@ -101,4 +102,9 @@ const resolvers = {
   },
 };
 
-export const schema = makeExecutableSchema({ typeDefs, resolvers });
+const subgraph = federation.subgraph(typeDefs);
+
+export const schema = makeExecutableSchema({
+  typeDefs: [typeDefs, subgraph.typeDefs],
+  resolvers: [resolvers, subgraph.resolvers],
+});
