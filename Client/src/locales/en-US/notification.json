@@ -14,9 +14,6 @@
   "preview_title": "Preview",
   "preview_warning": "Your request expired before it was confirmed.",
   "session_failed": "Could not start a session",
-  "session_later": "Try again later.",
-  "session_limited": "Could not start a session right now",
-  "session_rejected": "Could not confirm you are human",
   "session_retry": "Reload to try again.",
   "title": "Notifications"
 }
