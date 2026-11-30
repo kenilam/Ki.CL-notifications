@@ -3290,7 +3290,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"google-auth-library@npm:^11.3.1":
+"google-auth-library@npm:^11.3.1, google-auth-library@npm:^11.3.4":
   version: 11.3.4
   resolution: "google-auth-library@npm:11.3.4"
   dependencies:
@@ -4658,6 +4658,7 @@ __metadata:
     "@types/node": "npm:26"
     "@types/ws": "npm:^8.18.2"
     express: "npm:^5.2.1"
+    google-auth-library: "npm:^11.3.4"
     graphql: "npm:17"
     graphql-scalars: "npm:^1.25.0"
     graphql-subscriptions: "npm:^3.0.0"

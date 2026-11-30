@@ -128,10 +128,6 @@ async function start() {
     })
   );
 
-  app.get('/client/@mf-types.zip', (_request, response) => {
-    response.sendFile(path.join(DIST, '@mf-types.zip'));
-  });
-
   app.use(
     '/client',
     precompressed(DIST),
