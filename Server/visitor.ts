@@ -1,6 +1,6 @@
 import { decodeJwt } from 'jose';
 
-/** The visitor's ID from the access token the gateway forwards. The gateway verified it, so it is only read here. */
+/** The visitor's ID from the access token the api forwards. The api verified it, so it is only read here. */
 export function ownerOf(
   cookieHeader: string | null | undefined
 ): string | null {
