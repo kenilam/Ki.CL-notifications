@@ -14,10 +14,11 @@
   ],
   "scripts": {
     "build": "yarn workspace client run build",
+    "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
     "build:watch": "yarn workspace client run build --watch",
     "development": "yarn workspace client run dev",
     "lint": "oxlint",
-    "serve": "yarn workspace server run serve",
+    "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },
   "author": "Keni Lam",
@@ -27,6 +28,7 @@
     "url": "git+https://github.com/kenilam/Ki.CL-notifications.git"
   },
   "devDependencies": {
+    "esbuild": "~0.28.2",
     "oxlint": "^1.76.0",
     "prettier": "3.9.9",
     "tsx": "^4.23.1"

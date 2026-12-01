@@ -34,6 +34,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - When an account is deleted, Ki.CL-identity publishes `{ userGUID, email, at }` with the attribute `event: account-deleted` to the `accounts` topic (`accounts-dev` for dev), which pushes it to `POST /internal/accounts/deleted` (`Server/accounts.ts`). Every row that account owns is deleted, so a repeated event changes nothing. Locally, identity posts the same JSON there without the Pub/Sub envelope. An event that can't be read is acknowledged and logged, like a notice.
 - The service runs one instance, so `notificationsUpdated` publishes in-process, and the demo's allowance is kept in memory.
 - `notificationsDemo` runs a short pretend job for the caller, sent through the same topic, and holds its request open until the job ends, because Cloud Run only runs code while a request is in flight.
+- The image bundles the server with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone. Starting it through `yarn serve` kept two yarn processes, tsx's CLI and esbuild running beside it, about 140 MiB in a 512 MiB container. The server runs from the repo root, in the image and under `yarn serve`, and opens its files by paths from there (`Server/schema.graphql`, `Client/dist`, `.env`), because inside the bundle every module's `import.meta.url` is the bundle's own.
 
 ## Client
 

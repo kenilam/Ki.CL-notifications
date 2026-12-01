@@ -2,7 +2,6 @@ import * as environment from './environment.js';
 
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
@@ -20,9 +19,7 @@ import * as push from './push.js';
 import { schema, type Context } from './schema.js';
 import { ownerOf } from './visitor.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-const DIST = path.join(root, 'Client/dist');
+const DIST = path.resolve('Client/dist');
 
 const app = express();
 const httpServer = createServer(app);
