@@ -116,6 +116,7 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
+        manifest: true,
         // A consumer places the whole bell: `import { Notification } from 'notification'`.
         exposes: {
           '.': './src/index.ts',
@@ -125,17 +126,17 @@ export default defineConfig(({ command, mode }) => {
           api: {
             type: 'module',
             name: 'api',
-            entry: '/api/client/remoteEntry.js',
+            entry: '/api/client/mf-manifest.json',
           },
           design: {
             type: 'module',
             name: 'design',
-            entry: '/design/client/remoteEntry.js',
+            entry: '/design/client/mf-manifest.json',
           },
           i18n: {
             type: 'module',
             name: 'i18n',
-            entry: '/i18n/client/remoteEntry.js',
+            entry: '/i18n/client/mf-manifest.json',
           },
         },
         // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.
