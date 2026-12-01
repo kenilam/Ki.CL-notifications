@@ -15,10 +15,7 @@ export interface Context {
   owner: string | null;
 }
 
-export const typeDefs = readFileSync(
-  new URL('./schema.graphql', import.meta.url),
-  'utf8'
-);
+export const typeDefs = readFileSync('Server/schema.graphql', 'utf8');
 
 function ownerOf(context: Context): string {
   if (!context.owner) {
