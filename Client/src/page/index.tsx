@@ -13,11 +13,7 @@ import { Notification } from 'notification/notification';
 
 import { Demo } from './demo';
 import { Previews } from './previews';
-
-// On its own the page has no site for a notice to link into, so notices show unlinked.
-const resolve = () => {
-  return undefined;
-};
+import { Push } from './push';
 
 const Page: React.FunctionComponent = () => {
   const { t } = useTranslation('notification');
@@ -34,8 +30,9 @@ const Page: React.FunctionComponent = () => {
         <Heading is='h1'>{t('title')}</Heading>
         <Text>{t('intro')}</Text>
         <Demo />
+        <Push />
         <Previews />
-        <Notification resolve={resolve} />
+        <Notification />
       </main>
     </Layout>
   );

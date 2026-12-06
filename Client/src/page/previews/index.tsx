@@ -6,7 +6,7 @@ import { Heading, Layout } from 'design/components';
 // Hooks
 import { useTranslation } from 'design/hooks';
 
-import { PREVIEWS } from './constants';
+import { PREVIEWS } from 'notification/page/constants';
 import { Preview } from './preview';
 
 const Previews: React.FunctionComponent = () => {
