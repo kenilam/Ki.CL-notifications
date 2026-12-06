@@ -65,4 +65,5 @@ export {
   NotificationsUpdatedDocument,
   type Level,
   type Notice,
+  type Text,
 };
