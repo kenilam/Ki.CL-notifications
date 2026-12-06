@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 // Components
 import { Button } from 'design/components';
@@ -7,22 +7,24 @@ import { Button } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { useNotificationContext } from 'notification/notification/context';
+import { PREVIEWS } from 'notification/page/constants';
 
 const Push: React.FunctionComponent = () => {
   const { t } = useTranslation('notification');
   const { push } = useNotificationContext();
-  const [count, setCount] = useState(0);
+  const ended = PREVIEWS.filter(({ running }) => {
+    return !running;
+  });
 
   const onClick = () => {
-    const next = count + 1;
+    const { id, level } = ended[Math.floor(Math.random() * ended.length)];
 
-    setCount(next);
     push({
-      id: 'push',
-      level: 'NEUTRAL',
+      id: crypto.randomUUID(),
+      level,
       namespace: 'notification',
       title: { key: 'push_title', values: {} },
-      message: { key: 'push', values: { count: next } },
+      message: { key: 'preview', values: { context: id } },
     });
   };
 

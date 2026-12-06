@@ -7,7 +7,7 @@ import { Notification as Card } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 import { AVATARS, RUNNING } from 'notification/notification/avatars';
-import { PREVIEWS } from 'notification/page/previews/constants';
+import { PREVIEWS } from 'notification/page/constants';
 
 const Preview: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const { t } = useTranslation('notification');
