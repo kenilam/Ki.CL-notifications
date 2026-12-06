@@ -20,11 +20,12 @@ import { useNotificationContext } from 'notification/notification/context';
  * regains focus or the visitor moves to another page, which is how work
  * started elsewhere shows up. A socket stays open only while something is
  * still running. A finished notification for the page the visitor is on is
- * dismissed, since they are looking at the result.
+ * dismissed, since they are looking at the result. The notices a page
+ * pushed are listed too, until they're cleared.
  */
 function useNotifications() {
   const { pathname } = useLocation();
-  const { resolve } = useNotificationContext();
+  const { clear, notices, resolve } = useNotificationContext();
   const { data, refetch } = useQuery(NotificationsDocument, {
     fetchPolicy: 'cache-and-network',
   });
@@ -105,11 +106,27 @@ function useNotifications() {
     return !busy;
   });
 
-  const clear = (ids: string[]) => {
-    void dismiss({ variables: { ids } });
+  const close = () => {
+    clear(
+      ...notices.map(({ id }) => {
+        return id;
+      })
+    );
+
+    if (!ended.length) {
+      return;
+    }
+
+    void dismiss({
+      variables: {
+        ids: ended.map(({ id }) => {
+          return id;
+        }),
+      },
+    });
   };
 
-  return { clear, ended, shown };
+  return { close, ended, notices, shown };
 }
 
 export { useNotifications };

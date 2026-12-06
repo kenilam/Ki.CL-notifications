@@ -1,5 +1,6 @@
 {
   "action_demo": "Start a demo job",
+  "action_push": "Show a notice from this page",
   "demo_done": "Done. A finished job looks like this.",
   "demo_halfway": "Halfway there.",
   "demo_started": "Started. Leave it running and watch the bell.",
@@ -13,6 +14,9 @@
   "preview_running": "Reading the chords.",
   "preview_title": "Preview",
   "preview_warning": "Your request expired before it was confirmed.",
+  "push_one": "Shown once. Show it again and it replaces this one.",
+  "push_other": "Shown {{count}} times. Each time replaces the last.",
+  "push_title": "From this page",
   "session_failed": "Could not start a session",
   "session_retry": "Reload to try again.",
   "title": "Notifications"
