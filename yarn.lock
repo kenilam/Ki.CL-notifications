@@ -2630,6 +2630,7 @@ __metadata:
     graphql: "npm:17"
     graphql-ws: "npm:^6.2.0"
     i18next: "npm:26.4.3"
+    jose: "npm:^6.2.18"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-i18next: "npm:17.0.16"

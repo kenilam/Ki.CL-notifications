@@ -13,7 +13,7 @@ import { NotificationProvider } from 'notification/notification/context';
 
 import { Header } from './header';
 import { Page } from './page';
-import { Session } from './session';
+import { Session, checkSession } from './session';
 
 // On its own the page has no site for a notice to link into, so notices show unlinked.
 const resolve = () => {
@@ -24,16 +24,16 @@ const App: React.FunctionComponent = () => {
   useResponsive();
 
   return (
-    <Session>
-      <Provider>
-        <NotificationProvider resolve={resolve}>
+    <Provider>
+      <NotificationProvider resolve={resolve}>
+        <Session>
           <Header />
           <Router>
-            <Route path='/' element={<Page />} />
+            <Route path='/' protectedBy={checkSession} element={<Page />} />
           </Router>
-        </NotificationProvider>
-      </Provider>
-    </Session>
+        </Session>
+      </NotificationProvider>
+    </Provider>
   );
 };
 
