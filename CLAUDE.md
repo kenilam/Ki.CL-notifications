@@ -2,6 +2,8 @@
 
 Ki.CL-notifications owns the site's notifications: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api), and the `notification` remote: `NotificationProvider`, which a consumer puts around every page, and the bell, `Notification`, which it places once inside it. The service answers at its own root (`/api`, `/client`, `/internal/notices`, `/internal/accounts/deleted`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Notifications" in `federation-plan.md` at the root of the workspace.
 
+A notice is the message a service sends for one step of its work. A notification is the row this service keeps for it, which the bell shows.
+
 ## Commands
 
 ```bash
@@ -24,7 +26,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `KICL_HOST_URL` is the host the build reads the types of the api, the design system and i18n through, at `/api/client/@mf-types.zip`, `/design/client/@mf-types.zip` and `/i18n/client/@mf-types.zip`, since the host adds the client key and the build never holds it. Locally it's dev's, `https://dev.ki-cl.com`; the deploy passes the `_HOST_URL` substitution as a build argument, dev's or production's. The image stops when the build made no `@mf-types.zip` of its own, because the federation plugin only logs a failed type build.
 - `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL` are the roots of the units the page places at `/api/client`, `/design` and `/i18n`. `KICL_CORE_URL` is core, for `/assets`. `KICL_NOTIFICATION_URL` is this repo's own service, for `/notification`. `make words` sends this repo's English to `KICL_I18N_URL` too.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `notifications` collection; locally it's the same database as core.
-- Optional: `NOTIFICATIONS_TOPIC` is the Pub/Sub topic this service publishes its demo steps to; left empty, a notice is applied directly. `GRAPHQL_INTROSPECTION=true` opens the schema.
+- Optional: `NOTIFICATIONS_TOPIC` is the Pub/Sub topic this service publishes its demo notices to; left empty, a notice is applied directly. `GRAPHQL_INTROSPECTION=true` opens the schema.
 
 ## Server
 

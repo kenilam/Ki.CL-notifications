@@ -1,6 +1,6 @@
 {
   "action_demo": "Start a demo job",
-  "action_push": "Push a notice manually",
+  "action_push": "Show a notification from this page",
   "demo_done": "Done. A finished job looks like this.",
   "demo_halfway": "Halfway there.",
   "demo_started": "Started. Leave it running and watch the bell.",
