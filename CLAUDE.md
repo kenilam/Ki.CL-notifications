@@ -40,7 +40,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 
 - `Client/src/notification`: the bell. It runs its documents through the consumer's Apollo client (Apollo finds the host's provider through the shared React), reads the list again on navigation and on focus, subscribes only while something is running, and translates each notification with `useTranslation(namespace)` in its own `Suspense`. Each level maps to one icon; a running one shows a spinner.
 - `Client/src/notification/context`: `NotificationProvider` takes `resolve`, and its value adds what a page says to the visitor while they're on it. `useNotificationContext().push(...notices)` shows notices that live only in the page, each with an id, a level, the sender's namespace and its title and message keys; pushing an id already shown replaces that notice, and `clear(...ids)` takes notices back. The bell lists them above the stored ones until they're cleared, and closing the bell clears them with everything that has ended. They don't link anywhere and are gone after a reload.
-- Words: `Client/src/locales/en-US/notification.json` holds this repo's own, the page's and the demo's. The words of a notification belong to its sender. The build sends this file to Ki.CL-i18n before deploying (the `Words` step in `cloudbuild.yaml`), and `make words` sends it to the local service.
+- Words: `Client/src/locales/en-US/notification.json` holds this repo's own, the page's and the demo's. The words of a notification belong to its sender. The build sends this file to Ki.CL-i18n before deploying (the `Words` step in `cloudbuild.yaml`), and `make words` sends it to Ki.CL-i18n at `KICL_I18N_URL`, dev's by default.
 
 ## The page
 
